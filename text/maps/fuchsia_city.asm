@@ -15,11 +15,24 @@ _FuchsiaCityText2::
 	cont "catching #MON."
 	done
 
+;joenote - Finally came up with a half-decent English homophone to make the pun sorta work.
+IF DEF(_JPTXT)
+_FuchsiaCityText3::
+	text "KOJI: Odd, right?"
+	line "ATSUKO wanted to"
+	cont "meet together and"
+	cont "catch a lark..."
+	cont "but I can't find"
+	cont "any bird #MON"
+	cont "like that!"
+	done
+ELSE
 _FuchsiaCityText3::
 	text "ERIK: Where's"
 	line "SARA? I said I'd"
 	cont "meet her here."
 	done
+ENDC
 
 _FuchsiaCityText4::
 	text "That item ball in"
