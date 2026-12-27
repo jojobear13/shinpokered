@@ -61,13 +61,23 @@ _TM41NoRoomText::
 	line "full of items!"
 	done
 
-_CeladonCityText6::
+;_CeladonCityText6::
+;	text "This is my trusted"
+;	line "pal, POLIWRATH!"
+;
+;	para "It evolved from"
+;	line "POLIWHIRL when I"
+;	cont "used WATER STONE!"
+;	done
+;joenote - fixed dialogue a little
+_CeladonCityText6::	
 	text "This is my trusted"
 	line "pal, POLIWRATH!"
 
 	para "It evolved from"
 	line "POLIWHIRL when I"
-	cont "used WATER STONE!"
+	cont "used a WATER"
+	cont "STONE on it!"
 	done
 
 _CeladonCityText7::
@@ -111,7 +121,8 @@ _CeladonCityText13::
 	line "#MON GYM"
 	cont "LEADER: ERIKA"
 
-	para "The Nature Loving"
+;	para "The Nature Loving"
+	para "The Nature-Loving"	;joenote - was missing a hyphen
 	line "Princess!"
 	done
 
