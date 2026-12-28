@@ -4,6 +4,7 @@ w2CurMapTileset				EQU $d0fd
 w2MapViewVRAMPointer		EQU $d0fe	;wram bank 2 backup. 2 bytes
 w2BGMapAttributes 			EQU $d100 	;In wram bank 2 (GBC only). This is 1024 bytes (32 by 32).
 w2GBCFullPalBuffer			EQU $d500	;secondary buffer that is 128 bytes
+w2BGMapAttributesBuffer		EQU $d580	;a small backup buffer that is 16 bytes
 
 END_OF_OVERWORLD_TILES 		EQU $60		;This is 1 plus the value of the last overworld tile.
 
@@ -2073,4 +2074,114 @@ IncrementAllColorsGBC_improved:
 	ret
 	
 	
+EnhancedBallColor_BoxSelect_ON:
+;only for GBC and only if option is active
+	ld a, [hGBC]
+	and a
+	ret z
+	ld a, [wUnusedD721]
+	bit 7, a
+	ret z
+
+	di	;disable the interrupts while messing around in the other wram bank since a bunch of stuff runs during vblank
+
+	ld hl, rSVBK
+	set 1, [hl]		;switch over to wram bank 2 (covers everything from address D700 to DFFF)
 	
+;point the wram2 BGMapAttributes to the correct offset
+	ld b, 0
+	ld c, $32
+	ld hl, w2BGMapAttributes
+	add hl, bc
+	;HL now points to the BGMapAttributes of the first potential pokeball tile on the box screen
+
+	ld de, w2BGMapAttributesBuffer
+	ld c, 12
+.loop
+	;backup the current attribute
+	ld a, [hl]
+	ld [de], a
+	;insert the red pal attribute
+	ld a, PAL_ENH_OVW_PINK
+	ld [hl], a
+	;increment the buffer
+	inc de
+	;increment to the next potential pokeball tile spot
+	ld a, l
+	add BG_MAP_WIDTH
+	ld l, a
+	ld a, h
+	adc 0
+	ld h, a
+	;decrement loop counter
+	dec c
+	jr nz, .loop
+	
+;restore the original wram bank and return
+	ld hl, rSVBK
+	res 1, [hl]
+	ei	;re-enable interrupts
+
+;prepare and execute transfer	
+	ld a, %10 ;only do vBGMap1 space
+	ld [hDivideBCDBuffer+2], a
+	jp TransferGBCEnhancedBGMapAttributes.vBGMap_selected
+
+
+EnhancedBallColor_BoxSelect_OFF:
+;only for GBC and only if option is active
+	ld a, [hGBC]
+	and a
+	ret z
+	ld a, [wUnusedD721]
+	bit 7, a
+	ret z
+
+;white-out the box menu so the transition looks cleaner
+	coord hl, 11, 0
+	ld b, 12
+	ld c, 7
+	call TextBoxBorder
+	call Delay3
+
+	di	;disable the interrupts while messing around in the other wram bank since a bunch of stuff runs during vblank
+
+	ld hl, rSVBK
+	set 1, [hl]		;switch over to wram bank 2 (covers everything from address D700 to DFFF)
+	
+;point the wram2 BGMapAttributes to the correct offset
+	ld b, 0
+	ld c, $32
+	ld hl, w2BGMapAttributes
+	add hl, bc
+	;HL now points to the BGMapAttributes of the first potential pokeball tile on the box screen
+
+	ld de, w2BGMapAttributesBuffer
+	ld c, 12
+.loop
+	;restore the saved attribute
+	ld a, [de]
+	ld [hl], a
+	;increment the buffer
+	inc de
+	;increment to the next potential pokeball tile spot
+	ld a, l
+	add BG_MAP_WIDTH
+	ld l, a
+	ld a, h
+	adc 0
+	ld h, a
+	;decrement loop counter
+	dec c
+	jr nz, .loop
+	
+;restore the original wram bank and return
+	ld hl, rSVBK
+	res 1, [hl]
+	ei	;re-enable interrupts
+
+;prepare and execute transfer	
+	ld a, %10 ;only do vBGMap1 space
+	ld [hDivideBCDBuffer+2], a
+	jp TransferGBCEnhancedBGMapAttributes.vBGMap_selected
+

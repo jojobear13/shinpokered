@@ -407,11 +407,17 @@ ChangeBox::
 	call UpdateSprites
 	ld hl, hFlags_0xFFF6
 	set 1, [hl]
+
+	callba EnhancedBallColor_BoxSelect_ON	;for enhanced GBC colors - does the pokeball coloring
+
 	call HandleMenuInput
 	ld hl, hFlags_0xFFF6
 	res 1, [hl]
 	bit 1, a ; pressed b
-	ret nz
+;joenote - need to consolidate the return line for coloring the pokeballs
+;	ret nz
+	jr nz, .return
+
 	call GetBoxSRAMLocation
 	ld e, l
 	ld d, h
@@ -437,6 +443,8 @@ ChangeBox::
 	ld a, SFX_SAVE
 	call PlaySoundWaitForCurrent
 	call WaitForSoundToFinish
+.return ;joenote - need to consolidate the return line for enhanced coloring the pokeballs
+	callba EnhancedBallColor_BoxSelect_OFF	;for enhanced GBC colors - reverses the pokeball coloring
 	ret
 
 WhenYouChangeBoxText:
