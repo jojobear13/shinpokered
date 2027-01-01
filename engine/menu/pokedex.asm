@@ -184,6 +184,22 @@ HandlePokedexListMenu:
 .loop
 	call Pokedex_PlacePokemonList	;separated out for GB_PRINTER
 	call GBPalNormal
+
+;joenote - change the palette of the pokeballs if running enhanced GBC colors
+	ld a, [wUnusedD721]	;check for the option
+	bit 7, a
+	jr z, .endEnhcGBC
+	push de
+	ld d, CONVERT_BGP
+	ld e, 0
+	ld a, PAL_PINKMON
+	add VICTREEBEL+1
+	ld [wcf91], a
+	callba TransferMonPal
+	pop de
+.endEnhcGBC
+	nop
+
 	call HandleMenuInput
 	bit BIT_B_BUTTON, a ; was the B button pressed?
 	jp nz, .buttonBPressed

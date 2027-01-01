@@ -1209,7 +1209,8 @@ CopySGBBorderTiles:
 
 ;gbcnote - This function loads the palette for a given pokemon index in wcf91 into a specified palette register on the GBC
 ;d = CONVERT_OBP0, CONVERT_OBP1, or CONVERT_BGP
-;e = palette register # (0 to 7)
+;e = palette register # (0 to 7) - note that GBC has 0 to 7 instead of 0 to 3
+;If a value higher than VICTREEBEL is given, VICTREEBEL is subtracted and the result is the palette to directly load
 TransferMonPal:
 	ld a, [hGBC]
 	and a
